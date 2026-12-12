@@ -1,6 +1,6 @@
 # ADR-0006 — Identidad propia de GitHub y Linear para la automatización
 
-- **Estado:** Aceptada
+- **Estado:** Sustituida por [ADR-0014](0014-retirada-orquestador.md)
 - **Fecha:** 2026-10-29
 
 ## Contexto

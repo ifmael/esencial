@@ -12,8 +12,8 @@ código y la prueba; actualiza el documento en el mismo cambio.
 - Diseño y piezas visuales: [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) y
   [`web/src/globals.css`](web/src/globals.css).
 - Despliegue, migraciones y secretos: [`docs/DEPLOY.md`](docs/DEPLOY.md).
-- Flujo de agentes, ramas y aprobaciones: [`docs/flujo.md`](docs/flujo.md),
-  [`docs/adr/`](docs/adr/) y [`TODO-flujo-agentes.md`](TODO-flujo-agentes.md).
+- Flujo de agentes, ramas y aprobaciones: [`docs/flujo.md`](docs/flujo.md) y
+  [`docs/adr/`](docs/adr/).
 
 ## Stack y mapa
 
@@ -41,7 +41,6 @@ código y la prueba; actualiza el documento en el mismo cambio.
 | `pnpm db:migrate:local`  | Aplica migraciones a `.wrangler/state`.                                                   |
 | `pnpm db:migrate:remote` | Aplica migraciones a la base remota.                                                      |
 | `pnpm run deploy`        | Construye y publica los dos Workers.                                                      |
-| `pnpm orquestator`       | Entra en la herramienta de agentes; ver `docs/flujo.md`.                                  |
 
 No uses `pnpm deploy` a secas: es un comando interno de pnpm y falla.
 
@@ -86,17 +85,18 @@ Antes de dar algo por terminado:
 
 ## Rutas protegidas y migraciones
 
-La lista exacta está en
-[`orquestator-cli/protected-paths.txt`](orquestator-cli/protected-paths.txt). Se
-lee de `main`, no de la rama. Incluye, entre otras: `AGENTS.md`, `docs/DEPLOY.md`,
-`docs/flujo.md`, los archivos de configuración de pnpm, Biome, Vitest, Vite y
-Playwright, los ayudantes de pruebas, los `wrangler.toml`, `orquestator-cli/` y
-los flujos de integración.
+La lista exacta de la CI sigue en
+[`orquestator-cli/protected-paths.txt`](orquestator-cli/protected-paths.txt). Es
+el único archivo conservado en ese directorio: no hay un CLI ni un runtime.
+El guard independiente vive en `.github/scripts/guard-ci.mjs` y lee la lista
+de `main`, no de la rama. Incluye, entre otras: `AGENTS.md`, `docs/DEPLOY.md`,
+`docs/flujo.md`, las configuraciones, los ayudantes de pruebas y los Workers.
 
 - `.github/workflows/` **no es aprobable**: un cambio de integración continua va
   en una PR humana aparte.
-- Un cambio en una ruta protegida necesita `approve` por terminal y motivo; el
-  hash caduca si el diff cambia después.
+- Un cambio en una ruta protegida necesita revisión y aprobación humana por
+  terminal, con motivo, sobre el commit exacto mediante el status `gh-guard`.
+  No lo publica el agente; un commit nuevo necesita una aprobación nueva.
 - Las migraciones son **aditivas y compatibles hacia atrás**. Una migración ya
   aplicada es inmutable: cualquier corrección va en un número nuevo.
 - Si una columna nace obligatoria sobre filas existentes, usa el patrón de tres
@@ -127,19 +127,15 @@ configuración vive en `e2e/playwright.config.ts`.
 
 ## Agentes y ramas
 
-`orquestator-cli/` es la herramienta; `docs/flujo.md` es el contrato y
-`docs/adr/` guarda las decisiones. No implementes el flujo a mano ni cambies el
-comportamiento de los comandos sin actualizar su documentación y sus pruebas.
+La orquestación se realiza con Orca, sin un coordinador propio en este repositorio.
+`docs/flujo.md` es el contrato y `docs/adr/` guarda las decisiones.
 
-- Hay un solo `AGENTS.md` de proyecto, no uno por fase. Las diferencias de rol
-  viven en `orquestator-cli/perfiles/` (perfil, SOUL y habilidades).
-- La revisión de especificación y el revisor final leen el `AGENTS.md` de `main`;
-  el implementador lee el de su rama. El revisor de código también recibe el de
-  `main` montado en solo lectura.
-- El estado de una tarea vive en `~/.orquestator/`; no lo escribas desde el
-  repositorio.
-- `approve` es humano y con terminal. No lo automatices.
-- No toques `.github/workflows/` ni `orquestator-cli/` en una tarea normal.
+- Hay un solo `AGENTS.md` de proyecto, no uno por fase. Todo agente lo respeta.
+- Implementación y revisión corresponden a agentes distintos; la revisión usa
+  las reglas de `main` y el merge siempre lo hace una persona.
+- No recrees el servicio, los estados ni las aprobaciones del CLI retirado.
+- No automatices la aprobación humana ni modifiques `.github/workflows/` en
+  una tarea normal.
 - Si cambias una regla de comportamiento, actualiza la regla con su identificador
   en `docs/comportamiento.md`; no renumeres las existentes.
 
@@ -151,7 +147,7 @@ comportamiento de los comandos sin actualizar su documentación y sus pruebas.
 | Diseño, tokens y primitivas   | `docs/DESIGN-SYSTEM.md`, `web/src/globals.css`, catálogo `/ui` |
 | Despliegue y migraciones      | `docs/DEPLOY.md`                                               |
 | Esquema final y deltas        | `api/schema.sql`, `api/migrations/`                            |
-| Flujo de agentes y decisiones | `docs/flujo.md`, `docs/adr/`, `TODO-flujo-agentes.md`          |
+| Flujo de agentes y decisiones | `docs/flujo.md`, `docs/adr/`                                   |
 | Pruebas de extremo a extremo  | `e2e/playwright.config.ts`, `e2e/tests/helpers.ts`             |
 
 ## Trampas conocidas
@@ -163,8 +159,8 @@ comportamiento de los comandos sin actualizar su documentación y sus pruebas.
 - No endurezcas las cabeceras de seguridad del Worker: el vídeo de YouTube
   necesita `frame-src https://www.youtube.com` y
   `Referrer-Policy: strict-origin-when-cross-origin`. Hay pruebas que lo atan.
-- Un cambio en `api/migrations/` puede exigir aprobación de migración además de
-  la de rutas protegidas; son dos aprobaciones distintas.
+- Las migraciones necesitan revisión humana antes de aplicarse, además de la
+  aprobación de rutas protegidas cuando corresponda.
 - El servidor de desarrollo es un solo proceso con dos Workers: si matas uno,
   termina el otro. Usa `pnpm dev` y no mezcles hosts en la misma corrida.
 - La caché de listas del navegador dura cinco minutos; toda escritura la vacía.

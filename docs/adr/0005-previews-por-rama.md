@@ -1,6 +1,6 @@
 # ADR-0005 — Previews por rama con D1/R2 compartidos y Access
 
-- **Estado:** Aceptada
+- **Estado:** Sustituida por [ADR-0014](0014-retirada-orquestador.md)
 - **Fecha:** 2026-10-24
 
 ## Contexto

@@ -2,12 +2,44 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  analyze,
   ciDecision,
   isApprovedStatus,
-} from "../../.github/scripts/guard-ci.mjs";
-import { parsePaths } from "../lib/guard.mjs";
+  parsePaths,
+} from "./guard-ci.mjs";
 
 const RULES = parsePaths("AGENTS.md\n.github/workflows/\n");
+
+test("parsePaths entiende prefijos, exactos y no aprobables", () => {
+  const rules = parsePaths(
+    "# prueba\nAGENTS.md\norquestator-cli/\n!.github/workflows/\npackage.json\n",
+  );
+  assert.deepEqual(rules[0], {
+    path: "AGENTS.md",
+    prefix: false,
+    noApprove: false,
+  });
+  assert.deepEqual(rules[1], {
+    path: "orquestator-cli/",
+    prefix: true,
+    noApprove: false,
+  });
+  assert.deepEqual(rules[2], {
+    path: ".github/workflows/",
+    prefix: true,
+    noApprove: true,
+  });
+});
+
+test("analyze marca lo tocado y separa lo no aprobable", () => {
+  const rules = parsePaths("AGENTS.md\n!.github/workflows/\n");
+  assert.deepEqual(analyze(["AGENTS.md", "src/x.ts"], rules).touched, [
+    "AGENTS.md",
+  ]);
+  assert.equal(analyze(["AGENTS.md", "src/x.ts"], rules).noApprove, false);
+  assert.equal(analyze([".github/workflows/ci.yml"], rules).noApprove, true);
+  assert.equal(analyze(["src/x.ts"], rules).needsApproval, false);
+});
 
 test("guard-ci solo acepta el contexto gh-guard en success", () => {
   assert.equal(

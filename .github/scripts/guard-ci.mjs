@@ -1,13 +1,38 @@
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { GUARD_CONTEXT } from "../../orquestator-cli/lib/github.mjs";
-import {
-  analyze,
-  PROTECTED_FILE,
-  parsePaths,
-} from "../../orquestator-cli/lib/guard.mjs";
 
+const GUARD_CONTEXT = "gh-guard";
+// La ubicación se conserva hasta que una PR humana retire el job guard.
+const PROTECTED_FILE = "orquestator-cli/protected-paths.txt";
 const API = "https://api.github.com";
+
+export function parsePaths(text) {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => {
+      const noApprove = line.startsWith("!");
+      const raw = noApprove ? line.slice(1) : line;
+      return { path: raw, prefix: raw.endsWith("/"), noApprove };
+    });
+}
+
+export function analyze(files, rules) {
+  const touched = new Set();
+  let noApprove = false;
+  for (const file of files) {
+    for (const rule of rules) {
+      const hit = rule.prefix ? file.startsWith(rule.path) : file === rule.path;
+      if (!hit) continue;
+      touched.add(file);
+      if (rule.noApprove) noApprove = true;
+      break;
+    }
+  }
+  const list = [...touched].sort();
+  return { touched: list, noApprove, needsApproval: list.length > 0 };
+}
 
 export function ciDecision(files, rules) {
   const { touched, needsApproval } = analyze(files, rules);
@@ -42,7 +67,7 @@ async function guardStatus(repository, sha, token) {
       headers: {
         Accept: "application/vnd.github+json",
         Authorization: `Bearer ${token}`,
-        "User-Agent": "orquestator-guard",
+        "User-Agent": "esencial-guard",
       },
     },
   );
@@ -93,7 +118,7 @@ export async function guardCi({
     }
     if (Date.now() >= deadline) {
       throw new Error(
-        "Falta el status gh-guard (orquestator approve y ship, o aprobación manual).",
+        "Falta el status gh-guard: una persona debe revisar y aprobar este commit.",
       );
     }
     await pause(5000);

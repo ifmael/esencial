@@ -1,6 +1,6 @@
 # ADR-0012 — Construcción automática de la imagen del worker
 
-- **Estado:** Aceptada
+- **Estado:** Sustituida por [ADR-0014](0014-retirada-orquestador.md)
 - **Fecha:** 2026-11-08
 
 ## Contexto
