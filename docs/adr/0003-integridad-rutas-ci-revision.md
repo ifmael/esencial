@@ -1,6 +1,6 @@
 # ADR-0003 — Rutas protegidas, CI y revisión como autoridades de integridad
 
-- **Estado:** Aceptada
+- **Estado:** Sustituida por [ADR-0014](0014-retirada-orquestador.md)
 - **Fecha:** 2026-10-21
 
 ## Contexto

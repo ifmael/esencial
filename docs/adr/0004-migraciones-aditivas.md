@@ -18,12 +18,10 @@ acepta un `DROP`, un `ALTER … DROP` ni un `ADD … NOT NULL` sin defecto. La
 excepción exige revisión y `--force` explícito. Una migración aplicada es
 inmutable; cualquier corrección va en un número nuevo.
 
-El CLI detecta `api/migrations/**` en el diff. `approve --migracion` es TTY y
-guarda el hash de nombres y contenido; `migrate` aplica solo los ficheros
-aprobados y se para si hay una migración pendiente ajena o si un contenido ya
-aplicado cambió. La aplicación ocurre antes de `In validation`; el job `migracion`
-de la CI solo lee `d1_migrations` con un token de solo lectura y exige que estén
-aplicadas.
+La aplicación de migraciones requiere revisión humana y sigue el orden de
+`docs/DEPLOY.md`. El job `migracion` de la CI solo lee `d1_migrations` con un
+token de solo lectura y exige que estén aplicadas. La retirada del CLI no
+modifica las migraciones ni este control.
 
 ## Alternativas
 
@@ -31,8 +29,7 @@ aplicadas.
   despliegue y puede romper la versión anterior antes del merge.
 - **Rollback con otra herramienta:** exigiría un `down` que D1 no ofrece y
   duplicaría el estado real.
-- **Aplicación manual sin CLI:** deja el orden y la aprobación fuera del flujo y
-  hace fácil aplicar una migración no revisada.
+- **Aplicación sin revisión humana:** hace fácil aplicar una migración no revisada.
 
 ## Consecuencias
 
@@ -46,7 +43,6 @@ aplicadas.
 
 ## Referencias
 
-- `TODO-flujo-agentes.md`, sección de migraciones y M5b.
 - `docs/DEPLOY.md`, orden de despliegue.
-- `docs/flujo.md`, «Migraciones (M5b)».
-- `orquestator-cli/lib/migrate.mjs` y `.github/workflows/ci.yml` (job `migracion`).
+- `docs/flujo.md`, revisión humana.
+- `.github/workflows/ci.yml` (job `migracion`).

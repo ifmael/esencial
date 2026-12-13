@@ -1,6 +1,6 @@
 # ADR-0002 — Contenedor efímero por fase y estado fuera del alcance del worker
 
-- **Estado:** Aceptada
+- **Estado:** Sustituida por [ADR-0014](0014-retirada-orquestador.md)
 - **Fecha:** 2026-10-21
 
 ## Contexto

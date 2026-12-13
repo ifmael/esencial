@@ -1,6 +1,6 @@
 # ADR-0001 — Ejecución local con fases secuenciales, sin coordinador de nivel 2
 
-- **Estado:** Aceptada
+- **Estado:** Sustituida por [ADR-0014](0014-retirada-orquestador.md)
 - **Fecha:** 2026-10-21
 
 ## Contexto

@@ -1,6 +1,6 @@
 # ADR-0013 — Las dependencias entran por main, antes de la tarea
 
-- **Estado:** Aceptada
+- **Estado:** Sustituida por [ADR-0014](0014-retirada-orquestador.md)
 - **Fecha:** 2026-11-08
 
 ## Contexto

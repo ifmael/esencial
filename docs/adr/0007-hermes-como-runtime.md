@@ -1,6 +1,6 @@
 # ADR-0007 — Hermes como runtime de los agentes
 
-- **Estado:** Provisional
+- **Estado:** Sustituida por [ADR-0014](0014-retirada-orquestador.md)
 - **Fecha:** 2026-10-23
 
 ## Contexto
