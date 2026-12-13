@@ -43,8 +43,15 @@ vigentes.
   reutilizarlas o eliminarlas definitivamente, revisar su vigencia y revocar
   únicamente los accesos exclusivos de la herramienta retirada.
 
+## Evolución posterior
+
+El 2026-12-13 se decide retirar también el guard heredado, su código, sus pruebas
+y la lista de rutas protegidas. Se elimina únicamente el check obligatorio
+`guard` de `main`; se conservan `ci`, `lint` y `migracion`. La decisión inicial
+de conservar temporalmente ese control deja de aplicarse.
+
 ## Referencias
 
 - `AGENTS.md` y `docs/flujo.md`.
-- `.github/scripts/guard-ci.mjs` y `orquestator-cli/protected-paths.txt`.
+- `.github/workflows/ci.yml`.
 - `docs/DEPLOY.md`.

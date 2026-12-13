@@ -16,25 +16,15 @@ Orca gestiona los agentes y sus espacios de trabajo. No se migran los estados ni
 las aprobaciones de la herramienta retirada y no se presupone que Orca replique
 sus automatizaciones de Linear, previews o revisión de especificación.
 
-## CI y aprobación humana
+## CI y revisión humana
 
-Se conservan los jobs `ci`, `lint`, `migracion` y `guard`. El guard es independiente
-del runtime retirado y vive en `.github/scripts/guard-ci.mjs`; sus pruebas están
-en `.github/scripts/guard-ci.test.mjs`.
+Los checks obligatorios de `main` son `ci`, `lint` y `migracion`. Se retiran el
+job `guard`, el status `gh-guard` y la lista de rutas protegidas del orquestador.
+La aprobación de un commit mediante ese status ya no forma parte del flujo.
 
-La lista de rutas protegidas sigue en `orquestator-cli/protected-paths.txt` para
-que la PR de retirada y las siguientes puedan leerla de `origin/main`. Es el
-único archivo que queda en ese directorio; no es un ejecutable.
-
-Una persona revisa las rutas protegidas y publica el status `gh-guard` sobre el
-commit exacto, por terminal y con motivo. El agente no publica ese status. Si
-cambia el commit, hace falta otra aprobación. Para aprobar la PR de retirada
-con el comando antiguo, puede recuperarse el CLI del archivo privado o usarse
-un checkout de la base anterior; no debe restaurarse el servicio de vigilancia.
-
-Los cambios en `.github/workflows/` requieren una PR humana aparte. Retirar o
-sustituir `guard` exige coordinar esa PR con los checks obligatorios de `main`;
-solo después puede eliminarse o trasladarse su lista de rutas protegidas.
+Los cambios en `.github/workflows/` se presentan en una PR separada con revisión
+y merge humanos. La revisión por otro agente y las comprobaciones de calidad
+siguen siendo obligatorias; no se automatiza la aprobación humana.
 
 ## Migraciones y despliegue
 
