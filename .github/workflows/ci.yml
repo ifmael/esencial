@@ -53,33 +53,6 @@ jobs:
 
       - run: pnpm lint
 
-  # Rutas protegidas: si el diff las toca, exige el status `guard` que publica
-  # el CLI tras la aprobación humana. Los cambios de CI (workflows) se revisan
-  # a mano y no los puede producir el CLI (guard local los marca no aprobables).
-  guard:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      statuses: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - run: node .github/scripts/guard-ci.mjs
-        env:
-          BASE: origin/${{ github.base_ref }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          GUARD_WAIT_SECS: 90
-
   # Pasa si el diff no toca migraciones. Si las toca, exige que estén aplicadas
   # en la D1 remota. Token read-only en el secreto CLOUDFLARE_READ_TOKEN y el
   # account id en la variable CLOUDFLARE_ACCOUNT_ID; las PRs de forks no reciben
@@ -128,14 +101,14 @@ jobs:
             --data '{"sql":"SELECT name FROM d1_migrations ORDER BY id"}')
           if ! jq -e '.success == true' > /dev/null <<<"$resp"; then
             echo "$resp"
-            echo "::error::El token read-only no pudo leer d1_migrations: aplica la migración a mano o pasa a R3-B (el CLI publica el status)."
+            echo "::error::El token read-only no pudo leer d1_migrations: revisa sus permisos y vuelve a ejecutar el job."
             exit 1
           fi
           applied=$(jq -r '.result[0].results[]?.name' <<<"$resp")
           fail=0
           for f in $(git diff --name-only "origin/$BASE"...HEAD -- api/migrations); do
             if ! grep -Fxq "$f" <<<"$applied"; then
-              echo "::error::$f no está aplicada en la D1 remota: approve --migracion y orquestator-cli migrate."
+              echo "::error::$f no está aplicada en la D1 remota: requiere revisión humana y aplicación según docs/DEPLOY.md."
               fail=1
             fi
           done

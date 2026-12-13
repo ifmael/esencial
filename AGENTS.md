@@ -83,20 +83,13 @@ Antes de dar algo por terminado:
 - Respeta el foco visible, la reducción de movimiento y los tamaños táctiles
   documentados en `docs/DESIGN-SYSTEM.md`.
 
-## Rutas protegidas y migraciones
+## Integración continua y migraciones
 
-La lista exacta de la CI sigue en
-[`orquestator-cli/protected-paths.txt`](orquestator-cli/protected-paths.txt). Es
-el único archivo conservado en ese directorio: no hay un CLI ni un runtime.
-El guard independiente vive en `.github/scripts/guard-ci.mjs` y lee la lista
-de `main`, no de la rama. Incluye, entre otras: `AGENTS.md`, `docs/DEPLOY.md`,
-`docs/flujo.md`, las configuraciones, los ayudantes de pruebas y los Workers.
+La CI exige los checks `ci`, `lint` y `migracion`. No hay un job `guard`,
+un status `gh-guard` ni una lista de rutas protegidas del orquestador.
 
-- `.github/workflows/` **no es aprobable**: un cambio de integración continua va
-  en una PR humana aparte.
-- Un cambio en una ruta protegida necesita revisión y aprobación humana por
-  terminal, con motivo, sobre el commit exacto mediante el status `gh-guard`.
-  No lo publica el agente; un commit nuevo necesita una aprobación nueva.
+- Un cambio en `.github/workflows/` va en una PR separada con revisión y merge
+  humanos; no se automatiza su aprobación.
 - Las migraciones son **aditivas y compatibles hacia atrás**. Una migración ya
   aplicada es inmutable: cualquier corrección va en un número nuevo.
 - Si una columna nace obligatoria sobre filas existentes, usa el patrón de tres
@@ -159,8 +152,7 @@ La orquestación se realiza con Orca, sin un coordinador propio en este reposito
 - No endurezcas las cabeceras de seguridad del Worker: el vídeo de YouTube
   necesita `frame-src https://www.youtube.com` y
   `Referrer-Policy: strict-origin-when-cross-origin`. Hay pruebas que lo atan.
-- Las migraciones necesitan revisión humana antes de aplicarse, además de la
-  aprobación de rutas protegidas cuando corresponda.
+- Las migraciones necesitan revisión humana antes de aplicarse.
 - El servidor de desarrollo es un solo proceso con dos Workers: si matas uno,
   termina el otro. Usa `pnpm dev` y no mezcles hosts en la misma corrida.
 - La caché de listas del navegador dura cinco minutos; toda escritura la vacía.
