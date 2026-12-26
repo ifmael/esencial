@@ -137,7 +137,10 @@ describe("macros por ración", () => {
       const r = await create({
         name: `Patatas ${unit}`,
         servings: 1,
-        ingredients: [{ ...potato, unit: "g" }, { ...potato, unit }],
+        ingredients: [
+          { ...potato, unit: "g" },
+          { ...potato, unit },
+        ],
       });
       expect(r.ingredients[1]).toMatchObject({ unit });
       expect(r.nutrition).toEqual({
