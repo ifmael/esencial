@@ -131,6 +131,60 @@ describe("macros por ración", () => {
     expect(sinPeso.nutrition).toMatchObject({ kcal: 0, approximate: true });
   });
 
+  for (const unit of ["constructor", "toString", "cucharada"]) {
+    it(`preserves known nutrients and the free-text unit ${unit}`, async () => {
+      const potato = { food: "Patatas", quantity: 100, foodId: patata };
+      const r = await create({
+        name: `Patatas ${unit}`,
+        servings: 1,
+        ingredients: [{ ...potato, unit: "g" }, { ...potato, unit }],
+      });
+      expect(r.ingredients[1]).toMatchObject({ unit });
+      expect(r.nutrition).toEqual({
+        kcal: 77,
+        protein: 2,
+        fat: 0,
+        carbs: 17,
+        approximate: true,
+      });
+    });
+  }
+
+  it("returns approximate zeros when no unit is convertible", async () => {
+    const r = await create({
+      name: "Patatas sin peso",
+      ingredients: [
+        { food: "Patatas", quantity: 100, unit: "toString", foodId: patata },
+      ],
+    });
+    expect(r.nutrition).toEqual({
+      kcal: 0,
+      protein: 0,
+      fat: 0,
+      carbs: 0,
+      approximate: true,
+    });
+  });
+
+  it("converts kilograms, liters and milliliters before rounding", async () => {
+    const potato = { food: "Patatas", foodId: patata };
+    const r = await create({
+      name: "Puré",
+      ingredients: [
+        { ...potato, quantity: 0.05, unit: "kg" },
+        { ...potato, quantity: 0.03, unit: "l" },
+        { ...potato, quantity: 20, unit: "ml" },
+      ],
+    });
+    expect(r.nutrition).toEqual({
+      kcal: 77,
+      protein: 2,
+      fat: 0,
+      carbs: 17,
+      approximate: false,
+    });
+  });
+
   it("el PUT conserva foodId y optional", async () => {
     const r = await create({
       name: "Para editar",

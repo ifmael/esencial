@@ -65,7 +65,7 @@ export function nutritionPerServing(
     const grams =
       i.kcal === null
         ? null
-        : unit in GRAMS
+        : Object.hasOwn(GRAMS, unit)
           ? Number(i.quantity) * GRAMS[unit]
           : unit === "ud" && i.grams_per_unit !== null
             ? Number(i.quantity) * Number(i.grams_per_unit)
