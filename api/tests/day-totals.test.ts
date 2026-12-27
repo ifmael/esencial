@@ -95,6 +95,47 @@ describe("totales del día", () => {
     expect(plan.totals[0]).toBeNull();
   });
 
+  for (const unit of ["constructor", "toString", "cucharada"]) {
+    it(`keeps both meals in day and week totals with ${unit}`, async () => {
+      const food = `Patatas ${unit}`;
+      const foodId = await d1.run(
+        "INSERT INTO foods (name, kcal, protein, fat, carbs) VALUES (?, 77, 2, 0.1, 17)",
+        food,
+      );
+      const potato = { food, quantity: 100, foodId, unit: "g" };
+      const mixed = await recipe(`Puré ${unit}`, {
+        servings: 1,
+        ingredients: [potato, { ...potato, unit }],
+      });
+      const known = await recipe(`Asadas ${unit}`, {
+        servings: 1,
+        ingredients: [potato],
+      });
+      const path = "/api/meal-plan/2026-W42";
+      const saved = await put(path, {
+        slots: [
+          { day: 0, meal: "almuerzo", recipeId: mixed },
+          { day: 0, meal: "cena", recipeId: known },
+        ],
+      });
+      expect(saved.status).toBe(200);
+      const day = (await (await get("/api/day/2026-10-12")).json()) as {
+        nutrition: Nutrition | null;
+      };
+      const plan = (await (await get(path)).json()) as {
+        totals: (Nutrition | null)[];
+      };
+      const expected = {
+        kcal: 154,
+        protein: 4,
+        fat: 0,
+        carbs: 34,
+        approximate: true,
+      };
+      expect([day.nutrition, plan.totals[0]]).toEqual([expected, expected]);
+    });
+  }
+
   it("el día suma las comidas de la FAMILIA: los menús no cruzan", async () => {
     // La cookie resuelve al admin; /api/me lo autoprovisiona y da su familia.
     const me = (await (await get("/api/me")).json()) as { familyId: number };
